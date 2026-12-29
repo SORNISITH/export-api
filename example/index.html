@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>export-api example</title>
+<style>:root{color-scheme:light dark}body{font:1rem/1.5 system-ui,sans-serif;max-width:40rem;margin:1rem auto;padding:0 1rem}button,input{font:inherit;padding:.5rem .8rem;margin:.2rem}pre{border:1px solid #888;border-radius:.4rem;padding:.8rem;min-height:6rem;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>export-api</h1>
+<p>Add an order, then download the table.</p>
+<form method="post" action="/orders"><input name="customer" placeholder="Customer name" required><button>Add order</button></form>
+<p><a href="/api/exports/orders?format=csv">Download CSV</a><br><a href="/api/exports/orders?format=xlsx">Download Excel</a></p>
