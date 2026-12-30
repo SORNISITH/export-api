@@ -1,5 +1,7 @@
 # export-api: Tables to CSV or Excel
 
+**[Example](https://sornisith.github.io/example/export-api)**
+
 Downloads your rows as `.csv` or `.xlsx`.
 
 ## Configuration
