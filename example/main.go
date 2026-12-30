@@ -4,17 +4,21 @@ package main
 import (
 	"database/sql"
 	_ "embed"
+	"html/template"
 	"log"
 	"net/http"
 
 	authapi "github.com/SORNISITH/auth-api"
 	exportapi "github.com/SORNISITH/export-api"
+	themeui "github.com/SORNISITH/theme-ui"
 	"github.com/gin-gonic/gin"
 	_ "modernc.org/sqlite"
 )
 
 //go:embed index.html
-var page []byte
+var pageText string
+
+var page = template.Must(template.New("page").Parse(pageText))
 
 // demoAuth [Private]: everyone is the user "demo", never use it in a real app.
 type demoAuth struct{}
@@ -42,7 +46,28 @@ func main() {
 	check(err)
 	db.SetMaxOpenConns(1)
 	r := gin.Default()
-	r.GET("/", func(c *gin.Context) { c.Data(http.StatusOK, "text/html; charset=utf-8", page) })
+	check(themeui.New(themeui.Config{Router: r, Pick: func(c *gin.Context) themeui.Theme {
+		name, _ := c.Cookie("theme")
+		theme, _ := themeui.Find(name)
+		return theme
+	}}).Init())
+	r.GET("/", func(c *gin.Context) {
+		if name, set := c.GetQuery("theme"); set {
+			if theme, ok := themeui.Find(name); ok {
+				c.SetCookie("theme", theme.Name, 0, "/", "", false, true)
+			} else {
+				c.SetCookie("theme", "", -1, "/", "", false, true)
+			}
+			c.Redirect(http.StatusSeeOther, "/")
+			return
+		}
+		name, _ := c.Cookie("theme")
+		theme, _ := themeui.Find(name)
+		c.Header("Content-Type", "text/html; charset=utf-8")
+		if err := page.Execute(c.Writer, gin.H{"Themes": themeui.Themes, "Theme": theme}); err != nil {
+			log.Print(err)
+		}
+	})
 	_, err = db.Exec("CREATE TABLE orders (customer TEXT, total REAL); INSERT INTO orders VALUES ('Dara', 12.5), ('Sokha', 8)")
 	check(err)
 	out := exportapi.New(exportapi.Config{Router: r, Auth: demoAuth{}, Exports: []exportapi.Export{{
